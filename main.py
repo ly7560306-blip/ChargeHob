@@ -9,6 +9,7 @@ logging.basicConfig(level=logging.INFO)
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
+        [InlineKeyboardButton("🚀 ابدأ الآن", callback_data="start")],
         [InlineKeyboardButton("🎵 شحن تيك توك", callback_data="tiktok")],
         [InlineKeyboardButton("🎤 شحن بيغو", callback_data="bigo")],
         [InlineKeyboardButton("💜 شحن لايكي", callback_data="likee")],
