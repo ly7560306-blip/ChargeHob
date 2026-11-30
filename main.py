@@ -2,7 +2,7 @@ import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes
 
-TOKEN = "حط_التوكن_تبعك_هون"
+TOKEN = "9226592991:AAFXEwLtTrggbR5fAMSEXA3xfDF21GTwqEc"
 
 logging.basicConfig(level=logging.INFO)
 
