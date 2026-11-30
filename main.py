@@ -30,7 +30,7 @@ async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif query.data == "shahid":
         await query.edit_message_text("شحن شاهد 🎬:\nشهر شاهد VIP = 4$\n3 شهور = 10$\n\nللطلب تواصل معنا @ChargeHob")
     elif query.data == "contact":
-        await query.edit_message_text("تواصل معنا:\n@ChargeHob")
+        await query.edit_message_text("تواصل معنا:\n@AliSy_Charge\n\n💳 طرق الدفع:\n✅ Wish Money\n✅ OMT\n✅ Western Union\n✅ USDT - TRC20\n✅ تحويل بنكي")
 async def main():
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
