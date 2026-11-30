@@ -4,81 +4,39 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 TOKEN = os.getenv("BOT_TOKEN")
 bot = telebot.TeleBot(TOKEN)
+ADMIN = "https://t.me/ChargeHob"
 
-PRICES = {
-    "tiktok": "🎵 شحن تيك توك\n\n100 عملة - 1.5$\n500 عملة - 6$\n1000 عملة - 11$",
-    "bigo": "🎤 شحن بيغو\n\n1000 بيغو - 8$\n5000 بيغو - 35$",
-    "pubg": "🎮 شحن ببجي\n\n60 شدة - 1$\n325 شدة - 5$\n660 شدة - 10$",
-    "freefire": "🔥 شحن فري فاير\n\n100 جوهرة - 1$\n310 جوهرة - 3$\n520 جوهرة - 5$",
-}
-
-def main_menu():
-    kb = InlineKeyboardMarkup(row_width=1)
-    kb.add(
-        InlineKeyboardButton("🎵 شحن تيك توك", callback_data="show_tiktok"),
-        InlineKeyboardButton("🎤 شحن بيغو", callback_data="show_bigo"),
-        InlineKeyboardButton("🎮 شحن ببجي", callback_data="show_pubg"),
-        InlineKeyboardButton("🔥 شحن فري فاير", callback_data="show_freefire"),
-        InlineKeyboardButton("📞 تواصل معنا", callback_data="contact"),
-    )
+def main_kb():
+    kb = InlineKeyboardMarkup()
+    kb.add(InlineKeyboardButton("🎵 شحن تيك توك", callback_data="tiktok"))
+    kb.add(InlineKeyboardButton("📺 شحن بيغو", callback_data="bigo"))
+    kb.add(InlineKeyboardButton("🎮 شحن ببجي", callback_data="pubg"))
+    kb.add(InlineKeyboardButton("🔥 شحن فري فاير", callback_data="freefire"))
+    kb.add(InlineKeyboardButton("📞 تواصل معنا", url=ADMIN))
     return kb
 
-def back_menu(service):
-    kb = InlineKeyboardMarkup(row_width=1)
-    kb.add(
-        InlineKeyboardButton("🛒 اطلب هلق", callback_data=f"order_{service}"),
-        InlineKeyboardButton("🔙 رجوع", callback_data="back"),
-    )
+def back_kb():
+    kb = InlineKeyboardMarkup()
+    kb.add(InlineKeyboardButton("📩 اطلب هلق", url=ADMIN))
+    kb.add(InlineKeyboardButton("🔙 رجوع", callback_data="back"))
     return kb
 
 @bot.message_handler(commands=['start'])
-def start(message):
-    bot.send_message(message.chat.id, "أهلا فيك بـ ChargeHob ✨\nاختر الخدمة:", reply_markup=main_menu())
+def start(m):
+    bot.send_message(m.chat.id, "👋 أهلا فيك بـ ChargeHob\nاختر الخدمة:", reply_markup=main_kb())
 
 @bot.callback_query_handler(func=lambda call: True)
-def handle_callback(call):
-    try:
-        bot.answer_callback_query(call.id)
-    except:
-        pass
-    data = call.data
-    chat_id = call.message.chat.id
-    msg_id = call.message.message_id
-    if data == "back":
-        try:
-            bot.delete_message(chat_id, msg_id)
-        except:
-            pass
-        bot.send_message(chat_id, "أهلا فيك بـ ChargeHob ✨\nاختر الخدمة:", reply_markup=main_menu())
-        return
-    if data.startswith("show_"):
-        service = data.replace("show_", "")
-        if service in PRICES:
-            try:
-                bot.delete_message(chat_id, msg_id)
-            except:
-                pass
-            bot.send_message(chat_id, PRICES[service], reply_markup=back_menu(service))
-        return
-    if data.startswith("order_"):
-        service = data.replace("order_", "")
-        try:
-            bot.delete_message(chat_id, msg_id)
-        except:
-            pass
-        kb = InlineKeyboardMarkup()
-        kb.add(InlineKeyboardButton("🔙 رجوع", callback_data="back"))
-        bot.send_message(chat_id, f"تمام! ✅\nلطلب {service} ابعت اسم حسابك و الكمية.", reply_markup=kb)
-        return
-    if data == "contact":
-        try:
-            bot.delete_message(chat_id, msg_id)
-        except:
-            pass
-        kb = InlineKeyboardMarkup()
-        kb.add(InlineKeyboardButton("🔙 رجوع", callback_data="back"))
-        bot.send_message(chat_id, "📞 تواصل معنا: @ChargeHob", reply_markup=kb)
-        return
+def all_buttons(call):
+    bot.answer_callback_query(call.id)
+    if call.data == "back":
+        bot.edit_message_text("👋 أهلا فيك بـ ChargeHob\nاختر الخدمة:", call.message.chat.id, call.message.message_id, reply_markup=main_kb())
+    elif call.data == "tiktok":
+        bot.edit_message_text("🎵 شحن تيك توك\n\n100 كوينز = 1.5$\n500 كوينز = 6$\n1000 كوينز = 11$", call.message.chat.id, call.message.message_id, reply_markup=back_kb())
+    elif call.data == "bigo":
+        bot.edit_message_text("📺 شحن بيغو\nتواصل معنا للأسعار 👇", call.message.chat.id, call.message.message_id, reply_markup=back_kb())
+    elif call.data == "pubg":
+        bot.edit_message_text("🎮 شحن ببجي\nتواصل معنا للأسعار 👇", call.message.chat.id, call.message.message_id, reply_markup=back_kb())
+    elif call.data == "freefire":
+        bot.edit_message_text("🔥 شحن فري فاير\nتواصل معنا للأسعار 👇", call.message.chat.id, call.message.message_id, reply_markup=back_kb())
 
-print("Bot is running...")
 bot.infinity_polling()
